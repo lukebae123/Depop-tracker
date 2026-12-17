@@ -199,11 +199,16 @@ def main():
     resp = requests.post(WEBHOOK, json=payload, timeout=60)
     print(f"Sheet response {resp.status_code}: {resp.text[:1000]}")
     try:
-        ok = resp.json().get("ok")
+        result = resp.json()
     except ValueError:
-        ok = False
-    if not ok:
+        result = {}
+    if not result.get("ok"):
         sys.exit("The sheet script reported a problem (see above).")
+    if result.get("unreadable"):
+        sys.exit(
+            f"{len(result['unreadable'])} listing(s) could not be read, so their rows "
+            "were not updated. See the listing lines above."
+        )
 
 
 if __name__ == "__main__":
